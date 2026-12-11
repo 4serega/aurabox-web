@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>AuraBox · Remote</title>
+<style>
+:root{color-scheme:light;--paper:#f4f4ef;--ink:#202220;--sub:#686c65;--line:#e4e5dd;--p:#fe623c;--light:#fafaf7;--ring:#dc4722}
+*{box-sizing:border-box}
+body{font:15px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--paper);color:var(--ink);margin:0}
+main{max-width:1040px;margin:auto;padding:32px 28px 20px}
+button,select,input{font:inherit;color:inherit;border:1px solid #dbddd4;border-radius:11px;background:#fff;padding:11px 15px;min-height:43px}
+button,summary,select{cursor:pointer}
+button{font-weight:600;transition:background .14s,border-color .14s,transform .14s;display:inline-flex;justify-content:center;align-items:center;gap:9px;line-height:1.25}
+button:hover{background:#f3f4ee;border-color:#b5b8af}
+button:active{transform:translateY(1px)}
+button:disabled{cursor:default;opacity:.55}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #6096f5;outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;letter-spacing:-1.45px;line-height:1}
+h2{font-size:19px;letter-spacing:-.5px}
+h3{font-size:16px;letter-spacing:-.3px}
+small,.muted{font-size:13px;color:var(--sub)}
+svg{height:19px;width:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header,.row,.brand,.link,.group,.tools,footer{display:flex;align-items:center;gap:12px}
+header,.row,footer{justify-content:space-between}
+.brand{gap:13px}.brand span{border-left:1px solid #cccec5;margin-left:4px;padding:3px 0 3px 17px;font-size:14px;color:var(--sub)}
+#brand{width:43px;height:43px;display:grid;place-items:center;background:#212323;border-radius:13px}
+#brand canvas{width:30px;height:30px}
+.link{gap:19px}
+#state{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:8px}
+#state:before{content:"";display:inline-block;background:#999d95;width:8px;height:8px;border-radius:50%}
+body.online #state:before{background:#25a06c;box-shadow:0 0 0 4px #24a66d1b}
+.ink{background:#222421;color:white;border-color:#222421}
+.ink:hover{background:#3b3e39;border-color:#3b3e39}
+#connect{height:46px;padding:0 21px;border-radius:13px}
+header{margin-bottom:23px}
+.intro{display:flex;gap:10px;align-items:center;font-size:14px;color:#525650;border-top:1px solid #dedfd6;padding:17px 0 19px}
+.intro>svg{color:#75786f}
+.text{color:#53564f;padding:0;border:0;min-height:24px;background:none;font-size:14px;gap:5px}
+.text:hover{background:none;text-decoration:underline}
+#help{margin-left:auto;white-space:nowrap}
+#help svg{height:16px;width:16px}
+.layout{display:grid;grid-template-columns:35.8fr 64.2fr;gap:18px}
+.panel{background:#fff;border:1px solid var(--line);box-shadow:0 2px 3px #20221804;border-radius:23px;padding:25px 27px;min-width:0}
+.clock{position:relative;background:#222421;color:white;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:26px 28px 20px;border:0}
+.clock:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 85% 73% at 50% 25%,#4a4941,transparent 80%),linear-gradient(130deg,#30322f,#1f211f 70%)}
+.clocktop{width:100%;display:flex;align-items:center;justify-content:space-between;color:#e8e9e4;font-size:14px;font-weight:500}
+#clockval{font-variant-numeric:tabular-nums;color:#f5f3ec;font-weight:600;letter-spacing:.45px}
+.device{background:linear-gradient(140deg,#3a3b3c,#1b1b1c 40%,#121315 83%,#2d2f2d);padding:12px;width:min(78%,208px);aspect-ratio:1;border-radius:15%;box-shadow:inset 0 2px 1px #ffffff42,inset 0 -2px 1px #000b,0 15px 20px -9px #000e,0 6px 6px #0004;position:relative;margin:21px auto 20px}
+.device:before{content:'';position:absolute;inset:5% 5% 48%;border-radius:24px 24px 0 0;background:linear-gradient(145deg,#ffffff0b,transparent);pointer-events:none}
+.device canvas{display:block;width:100%;border-radius:11%;background:#131413;box-shadow:0 1px #ffffff12,0 0 1px #000}
+#date{font-size:16px;letter-spacing:-.2px;font-weight:600;text-align:center}
+#zone{margin-top:3px;text-align:center;color:#b6bab3;font-size:13px}
+.clockbottom{width:100%;text-align:center}
+#sync{background:#ff7048;color:#1f160f;border:none;min-height:48px;width:100%;margin:21px 0 10px;font-size:15px;font-weight:650}
+#sync:hover{background:#ff855e}
+.clock .text{color:#d9dad5;font-weight:500;font-size:13px}
+.clock .text svg{width:15px}
+#modes{display:grid;gap:9px;grid-template-columns:repeat(4,1fr);margin-top:15px}
+.mode{background:var(--light);border:1px solid #ebece6;border-radius:14px;padding:12px 2px 11px;display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:550;letter-spacing:-.2px}
+.mode canvas{height:38px;width:38px}
+.mode[aria-pressed=true],.choice button[aria-pressed=true]{background:#fff1e9;border-color:#ff8967;box-shadow:inset 0 0 0 .5px #ff8967;color:#992e0e}
+.sep{border:0;border-top:1px solid var(--line);margin:20px 0 17px}
+.choice,.fields,.subrow{display:flex;align-items:center;gap:9px}
+.choice button{flex:1;font-size:14px;padding:10px 6px;background:#fafaf7;border-color:#e4e5dd}
+.choice button:hover,.mode:hover{border-color:#afaFA9;background:#f3f3ef}
+#levels{margin-top:12px}
+#levels svg{width:18px;height:18px}
+#levels .code{font-size:12px;font-weight:600;color:var(--sub)}
+.subrow{justify-content:space-between;gap:15px;align-items:flex-start}
+#units{margin-top:12px;gap:6px}
+#units button{min-width:58px}
+#colors,#paints{display:flex;align-items:center;gap:6px}
+#colors{margin-top:15px}
+.swatch{width:33px;height:33px;border-radius:50%;min-height:0;background:var(--color);padding:0;border:3px solid white;box-shadow:0 0 0 1px #dcddd7}
+.swatch:hover{background:var(--color);box-shadow:0 0 0 2px #a2a69c}
+.swatch[aria-pressed=true]{box-shadow:0 0 0 2px #222421}
+.tools{margin-top:17px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tools button{background:#fff;padding:17px 16px;justify-content:flex-start;gap:12px;border-radius:16px;border-color:var(--line);font-size:15px;min-height:64px;letter-spacing:-.2px}
+.tools button:hover{border-color:#bbbbb2;background:#fdfdfa}
+.tools svg:first-child{width:21px;height:21px;color:#414842}
+.tools svg:last-child{margin-left:auto;color:#858a81;width:16px;height:16px}
+footer{color:#74786f;padding:17px 2px 2px;font-size:12.5px;line-height:1.4;align-items:flex-start}
+#last{max-width:72%}
+#last.warn{color:#a03e1d}
+dialog{color:var(--ink);border:0;border-radius:22px;padding:26px 28px;box-shadow:0 18px 96px #161c2030;width:min(94%,530px);max-height:89vh}
+dialog::backdrop{background:#1a1b1880;backdrop-filter:blur(3px)}
+dialog>.row:first-child{margin-bottom:14px}
+dialog h2{font-size:22px}
+dialog h3{margin:18px 0 6px}
+dialog p,dialog li{font-size:14px;color:#5d615c;line-height:1.55}
+dialog ol{padding-left:21px}dialog li+li{margin-top:8px}
+dialog .row h3{margin:0}
+.close{padding:6px;min-height:32px;border:0;border-radius:50%;background:#f4f4ef}
+.fields{margin:13px 0;align-items:flex-end;flex-wrap:wrap}
+.fields label{font-size:13px;color:#646860;display:flex;flex-direction:column;gap:5px;flex:1}
+select,input{color:var(--ink);padding:9px 10px;font-size:15px;min-width:0}
+dialog button{font-size:14px}
+dialog .group{gap:9px;flex-wrap:wrap}
+#artbox{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px}
+#artdlg{width:min(94%,575px)}
+#artboard{display:grid;grid-template-columns:repeat(10,1fr);width:240px;height:240px;background:#141514;padding:8px;border-radius:14px;touch-action:none;gap:2px}
+#artboard button{min-height:0;border:0;padding:0;border-radius:3px;background:var(--color);cursor:crosshair}
+#artboard button:hover{box-shadow:inset 0 0 0 1px #a2a69c}
+#paints{display:grid;grid-template-columns:repeat(4,38px);gap:10px 6px;margin:12px 0 16px}
+#paints button{width:36px;height:36px}
+#frames{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+#frames button{background:#252724;padding:4px;border:2px solid transparent;min-height:41px}
+#frames button[aria-pressed=true]{border:2px solid var(--p)}
+#frames canvas{width:32px;height:32px}
+#artbox p{margin-bottom:9px;font-size:13px}
+#artbox .text{font-size:13px}
+#artdlg .fields{margin-bottom:0}
+#artdlg .group button{padding:9px 12px}
+#journal{width:min(94%,675px)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#232622;color:#e8eee4;line-height:1.65;font-size:12px;min-height:110px;padding:14px;border-radius:12px;max-height:43vh;overflow:auto;user-select:text}
+details{font-size:13px;line-height:1.6;color:#505650;margin:18px 0}
+summary{font-weight:600}
+details p{font-size:13px;margin-top:9px}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;padding:13px 17px;border-radius:13px;color:white;background:#272b27;box-shadow:0 4px 16px #0002;font-size:14px;z-index:10;pointer-events:none}
+#toast.warn{background:#a3371d}
+.dialogstatus{color:#5b6656;font-size:13px;min-height:18px;margin-top:13px}
+.dialogstatus.warn{color:#9c3a1c}
+#alarmInfo,#sleepInfo{font-size:13px;margin-top:9px}
+@media(max-width:910px){main{padding:22px 18px}.panel{padding:21px 19px}.layout{gap:14px;grid-template-columns:34fr 66fr}.tools button{padding:14px 12px;gap:8px;font-size:14px}.clocktop{font-size:13px}.clock .text{font-size:12px}.mode{font-size:12px}.choice button{gap:5px}#colors{gap:5px}.swatch{width:30px;height:30px}}
+@media(max-width:770px){.layout,.tools{grid-template-columns:1fr}.clock{min-height:385px}.brand span,#state{display:none}#connect{font-size:14px;padding:0 12px}.intro{font-size:13px;flex-wrap:wrap}.intro>svg{display:none}#help{margin:0}.clocktop{font-size:15px}.subrow{flex-wrap:wrap}.tools{gap:8px}.mode{font-size:12px}.clockbottom{max-width:350px}.device{width:182px}.fields{flex-wrap:wrap}.fields label{min-width:118px}}
+@media(max-width:560px){#artbox{grid-template-columns:1fr}.brand{gap:8px}.brand h1{font-size:23px}.panel{padding:17px 13px}main{padding:16px 10px}#modes{grid-template-columns:repeat(2,1fr)}#levels button{flex-direction:column}footer{display:block}#last{max-width:100%;margin-bottom:5px}.swatch{width:30px;height:30px}dialog{padding:19px 16px}}
+@media(min-width:771px) and (max-height:820px){
+ main{padding-top:18px;padding-bottom:8px}
+ header{margin-bottom:15px}
+ .intro{padding:12px 0 14px}
+ .panel{padding-top:19px;padding-bottom:19px}
+ .sep{margin:16px 0 13px}
+ .device{width:min(76%,192px);margin-top:15px;margin-bottom:15px}
+ .tools{margin-top:13px}
+ .tools button{min-height:56px;padding-top:13px;padding-bottom:13px}
+ footer{padding-top:11px}
+}
+@media(min-width:771px) and (max-height:715px){
+ main{padding-top:12px}
+ header{margin-bottom:10px}
+ .intro{padding:9px 0 10px}
+ .mode{padding:8px 2px;gap:5px}
+ .mode canvas{height:32px;width:32px}
+ .sep{margin:13px 0 10px}
+ #sync{margin:15px 0 6px}
+ .device{width:min(76%,174px);margin:14px 0}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><div id="brand"><canvas id="logo" width="130" height="130"></canvas></div><h1>AuraBox</h1><span>Divoom Remote</span></div>
+ <div class="link"><span id="state" role="status">Disconnected</span><button class="ink" id="connect"><i data-i="bt"></i><span>Connect</span></button></div>
+</header>
+<div class="intro"><i data-i="info"></i><span id="hint">First pair with AuraBox-Audio in your computer's Bluetooth settings.</span><button id="help" class="text" data-open="guide">How to connect<i data-i="next"></i></button></div>
+<div class="layout">
+ <section class="clock panel" aria-label="Time settings">
+  <div class="clocktop"><span>Computer time</span><time id="clockval"></time></div>
+  <div class="device"><canvas width="440" height="440" id="matrix" aria-hidden="true"></canvas></div>
+  <div><div id="date"></div><div id="zone"></div></div>
+  <div class="clockbottom">
+   <button id="sync" title="Send the computer's local date and time to AuraBox"><i data-i="sync"></i>Sync time</button>
+   <button id="manual" class="text" data-open="manualdlg"><i data-i="pen"></i>Set manually</button>
+  </div>
+ </section>
+ <section class="panel">
+  <div class="row"><h2>Display mode</h2><span class="muted">8 modes</span></div>
+  <div id="modes"></div>
+  <hr class="sep">
+  <div class="row"><h3>Brightness</h3></div>
+  <div id="levels" class="choice">
+    <button data-level="0"><i data-i="off"></i>Turn off</button>
+    <button data-level="63"><i data-i="sun"></i>Dim</button>
+    <button data-level="210"><i data-i="sun"></i>Bright</button>
+  </div>
+  <hr class="sep">
+  <div class="subrow">
+   <div><h3>Lamp color</h3><div id="colors"></div></div>
+   <div><h3>Temperature</h3><div id="units" class="choice"><button data-unit="0">°C</button><button data-unit="1">°F</button></div></div>
+  </div>
+ </section>
+</div>
+<div class="tools">
+ <button data-open="alarms"><i data-i="alarm"></i>Alarm and sleep<i data-i="next"></i></button>
+ <button data-open="artdlg"><i data-i="pixels"></i>Pixel art and animation<i data-i="next"></i></button>
+ <button data-open="journal"><i data-i="list"></i>Command log<i data-i="next"></i></button>
+</div>
+<footer><span id="last" role="status">Connecting does not change device settings.</span><span>Bluetooth Classic · SPP</span></footer>
+</main>
+<div id="toast" hidden aria-live="polite"></div>
+<dialog id="guide" aria-label="Connection">
+ <div class="row"><h2>Connecting to AuraBox</h2></div>
+ <ol>
+  <li>Turn on the AuraBox near your computer. While the Bluetooth icon is flashing, open your system Bluetooth settings and pair with <b>AuraBox-Audio</b>. Pairing mode lasts about one minute.</li>
+  <li>Open this page in a standalone Chrome tab. Click Connect and select the serial port associated with <b>AuraBox-Audio</b>. Display control uses the Bluetooth Serial Port Profile (SPP).</li>
+  <li>Click Temperature, then Clock. If the display changes, click Sync time. To wake a dark display, try either brightness level.</li>
+ </ol>
+ <h3>If the port list is empty</h3>
+ <p>Close the original app and other remote-control tabs. Make sure Bluetooth is enabled before launching Chrome. Power-cycle AuraBox and restart Chrome. If your computer created a conventional serial port, try the expanded port list.</p>
+ <p style="margin-top:10px">Select only the serial port associated with AuraBox-Audio. An audio-only connection is not sufficient; the device must expose an SPP serial service.</p>
+ <button style="margin-top:16px" id="broad">Show all ports</button>
+ <div class="dialogstatus" role="status"></div>
+</dialog>
+<dialog id="manualdlg" aria-label="Manual time settings">
+ <div class="row"><h2>Set time</h2></div>
+ <p>The device receives the selected date and time. The day of the week is calculated automatically.</p>
+ <div class="fields"><label>Date<input type="date" required min="2000-01-01" max="2099-12-31" id="manualdate"></label><label>Time (including seconds)<input required type="time" step="1" id="manualtime"></label></div>
+ <div class="group"><button class="ink" id="settime">Send to AuraBox</button><button id="now">Now</button></div>
+ <div class="dialogstatus" role="status"></div>
+</dialog>
+<dialog id="alarms" aria-label="Alarm and sleep">
+ <div class="row"><h2>Alarm and sleep</h2></div>
+ <p>You can read the stored settings before changing them. Enabling or disabling writes all fields in that section.</p>
+ <hr class="sep"><div class="row"><h3>Alarm</h3><button class="text" id="readAlarm">Read from AuraBox</button></div>
+ <div class="fields"><label>Time<input type="time" required value="07:30" id="alarmtime"></label><label>Scene<select id="alarmScene"></select></label></div>
+ <div class="group"><button class="ink" id="alarmOn">Enable</button><button id="alarmOff">Disable</button></div>
+ <div id="alarmInfo" class="muted">Status unknown</div>
+ <hr class="sep"><div class="row"><h3>Sleep timer</h3><button class="text" id="readSleep">Read from AuraBox</button></div>
+ <div class="fields"><label>Turn off after<select id="minutes"><option value="10">10 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option><option value="90">90 minutes</option></select></label><label>Scene<select id="sleepScene"></select></label></div>
+ <div class="group"><button class="ink" id="sleepOn">Start</button><button id="sleepOff">Stop</button></div>
+ <div id="sleepInfo" class="muted">Status unknown</div>
+ <div class="dialogstatus" role="status"></div>
+</dialog>
+<dialog id="artdlg" aria-label="Pixel editor">
+ <div class="row"><h2>Pixel art and animation</h2></div>
+ <div id="artbox"><div id="artboard" aria-label="10 × 10 canvas"></div><div>
+  <h3 style="margin-top:0">Palette</h3>
+  <div id="paints"></div><p>Draw with your mouse. Right-click to erase pixels.</p>
+  <div class="group"><button class="text" id="clearArt">Clear</button><button class="text" id="undo">Undo</button></div>
+  <p style="margin-top:12px">Duplicate a frame and edit it to create an animation.</p>
+ </div></div>
+ <div id="frames"></div>
+ <div class="group"><button id="addFrame">Duplicate frame</button><button id="delFrame">Delete frame</button><small id="nframes"></small></div>
+ <hr class="sep">
+ <div class="fields"><label id="timing">Frame interval<select id="delay"><option value="5">0.5 seconds</option><option value="30">3 seconds</option><option value="80">8 seconds</option></select></label><button class="ink" id="sendArt">Display artwork</button></div>
+ <div class="dialogstatus" role="status"></div>
+</dialog>
+<dialog id="journal" aria-label="Command log">
+ <div class="row"><h2>Command log</h2></div>
+ <p>TX means data written to the port. RX means a response from AuraBox. If no acknowledgment arrives, check the physical display. History is retained only in this tab.</p>
+ <pre id="log"></pre>
+ <div class="group"><button id="copy">Copy</button><button id="clearLog">Clear log</button></div>
+ <div class="dialogstatus" role="status"></div>
+</dialog>
+<noscript>Enable JavaScript and open this file in desktop Chrome.</noscript>
+<script>
+// AuraBox 2.10, com.cheerchip.aurabox1. Independent protocol implementation.
+const Aura = (() => {
+  const bytes=(v,n,hi=255)=>Array.isArray(v)&&v.length===n&&v.every(x=>Number.isInteger(x)&&x>=0&&x<=hi);
+  const hex=b=>Array.from(b,v=>v.toString(16).toUpperCase().padStart(2,'0')).join(' ');
+  function frame(cmd,data=[]){
+    const n=3+data.length, body=[n&255,n>>8,cmd,...data];
+    const sum=body.reduce((a,b)=>(a+b)&65535,0);
+    const out=[1];
+    for (const b of [...body,sum&255,sum>>8]) {
+      if(b>=1&&b<=3) out.push(3,b+3);
+      else out.push(b);
+    }
+    out.push(2);
+    return Uint8Array.from(out);
+  }
+  // Java Calendar.MONTH is zero-based. DAY_OF_WEEK starts with Sunday=1.
+  function timestamp(d){
+    const y=d.getFullYear();
+    return [y%100,Math.floor(y/100),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds(),d.getDay()+1];
+  }
+  function validTime(v){
+    if(!bytes(v,8)||v[0]>99||v[1]!==20)return false;
+    const [y,c,m,d,h,i,s,w]=v, date=new Date(Date.UTC(y+c*100,m,d,h,i,s));
+    return date.getUTCMonth()===m&&date.getUTCDate()===d&&date.getUTCHours()===h&&date.getUTCMinutes()===i&&date.getUTCSeconds()===s&&w===date.getUTCDay()+1;
+  }
+  function packet({type,value:v},now=new Date()){
+    switch(type){
+      case 'sync': return frame(0x18,timestamp(now));
+      case 'manual': if(validTime(v))return frame(0x18,v);break;
+      case 'mode': if(bytes([v],1,7))return frame(0x45,[v]);break;
+      case 'unit': if(bytes([v],1,1))return frame(0x4c,[v]);break;
+      case 'color': if(bytes([v],1,7)&&v>0)return frame(0x47,[v]);break;
+      case 'brightness': if([0,63,210].includes(v))return frame(0x32,[v]);break;
+      case 'image': if(bytes(v,50)&&v.every(b=>(b&0x88)===0))return frame(0x44,[0,10,10,4,...v]);break;
+      case 'alarm': if(bytes(v,4)&&v[0]<24&&v[1]<60&&v[2]<4&&[0,255].includes(v[3]))return frame(0x43,v);break;
+      case 'sleep': if(bytes(v,3)&&[10,20,30,60,90].includes(v[0])&&v[1]<4&&[0,255].includes(v[2]))return frame(0x40,v);break;
+      case 'animation':
+        if(bytes(v,52)&&v[0]<8&&[5,30,80].includes(v[1])&&v.slice(2).every(b=>(b&0x88)===0))return frame(0x49,[0,10,10,4,...v]);break;
+      case 'readAlarm': return frame(0x42);
+      case 'readSleep': return frame(0x3e);
+    }
+    throw Error('Check the command values.');
+  }
+  function pixels(p){
+    if(!bytes(p,100,7))throw Error('Artwork must contain 100 pixels.');
+    return Array.from({length:50},(_,i)=>p[2*i]|(p[2*i+1]<<4));
+  }
+  // One read() need not equal one packet. Keep partial frames across reads.
+  function receiver(callback) {
+    let raw=null, body=[], escaped=false;
+    return chunk=>{
+      for(const b of chunk){
+        if(b===1){ raw=[1]; body=[]; escaped=false; continue; }
+        if(!raw)continue;
+        raw.push(b);
+        if(raw.length>2048){raw=null;continue}
+        if(b===2){
+          const n=body.length-2;
+          const valid=!escaped&&n>=3&&n===(body[0]|(body[1]<<8))&&
+            body.slice(0,n).reduce((a,b)=>(a+b)&65535,0)===(body[n]|(body[n+1]<<8));
+          callback({raw,valid,cmd:body[2],data:body.slice(3,n)});
+          raw=null;
+        }else if(escaped){
+          if(b<4||b>6){raw=null;continue}
+          escaped=false; body.push(b-3);
+        }else if(b===3)escaped=true;
+        else body.push(b);
+      }
+    };
+  }
+  return {packet,timestamp,hex,pixels,receiver};
+})();
+</script><script>
+'use strict';
+const el=id=>document.getElementById(id), all=s=>Array.from(document.querySelectorAll(s));
+const pad=n=>String(n).padStart(2,'0');
+const paths={
+ bt:'M6 6l12 12-6 4V2l6 4L6 18',
+ info:'M22 12a10 10 0 1 0-20 0 10 10 0 0 0 20 0 M12 11v5 M12 7.5v.2',
+ next:'M9 5l7 7-7 7',close:'M6 6l12 12M18 6 6 18',
+ sync:'M3 11a9 9 0 0 1 15-5l3 3m0-6v6h-6M21 13a9 9 0 0 1-15 5l-3-3m0 6v-6h6',
+ pen:'M3 21l4.8-1L21 6.8q1-1-2-4Q17 1 16 2L4 15.4zM14 4l5 5',
+ off:'M4 6h16v12H4zM2 2l20 20',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6m12.8 12.8L20 20M4 20l1.6-1.6M18.4 5.6 20 4',
+ alarm:'M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M12 8v5l3 1.5 M2 6l4-4m12 0 4 4M6 19l-2 3m14-3 2 3',
+ pixels:'M3 4h7v7H3zM3 15h7v6H3zM14 15h7v6h-7zM13 6l5-5 5 5-5 5z',
+ list:'M3 5h2M3 12h2M3 19h2M9 5h12M9 12h12M9 19h12'
+};
+function icon(name){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');path.setAttribute('d',paths[name]);svg.append(path);return svg;
+}
+all('i[data-i]').forEach(i=>i.replaceWith(icon(i.dataset.i)));
+const colors=['#262828','#ff4e43','#43cb83','#ffc43e','#427dff','#e25cca','#49d3df','#ffffff'];
+const names=['Black','Red','Green','Yellow','Blue','Pink','Cyan','White'];
+const palette=[...colors,'#ff7449','#243129','#aa7745','#9363f7','#119268','#ed4a2c','#138997','#e49110'];
+const modeNames=['Clock','Temperature','Lamp','Music visualizer','Forest','Party','Rainbow','Countdown'];
+const sprites=[
+ ['0000000000','0009999000','0090000900','0900900090','0900900090','0900099090','0900000090','0090000900','0009999000','0000000000'],
+ ['0000ee0000','000e00e000','000e00e0ee','000e00e000','000ed0e0e0','00e0d00e00','00eddd0e00','00eddd0e00','000eeee000','0000000000'],
+ ['0000330000','0033333300','0337333330','0337333330','0333333330','0033333300','0003333000','0009999000','0000990000','0000000000'],
+ ['0000000000','0000110000','0000880001','0003880008','0103330088','0803330033','0302220333','0302220222','0202220222','0000000000'],
+ ['0000c00000','000ccc0000','00cc2cc000','000ccc00c0','00cc22c0c0','0cc222cccc','00cc22c0c0','0c22222ccc','0000a000a0','0000000000'],
+ ['0000000bb0','0000bbbbb0','0000b000b0','0000b000b0','0000b000b0','0000b00bb0','00bbb0bbb0','0bbbb00b00','00bb000000','0000000000'],
+ ['0000000000','0001111000','0018338100','0183223810','1832662381','1326446231','8264004628','3240000423','0000000000','0000000000'],
+ ['0000000000','0099999900','0093333900','0090330900','0009009000','0000990000','0009339000','0090330900','0099999900','0000000000']
+];
+function raster(c,grid,pal=palette){
+ const ctx=c.getContext('2d'),r=c.width/10;
+ ctx.clearRect(0,0,c.width,c.height);
+ grid.forEach((row,y)=>[...row].forEach((key,x)=>{
+   if(key==='0')return;
+   ctx.fillStyle=pal[parseInt(key,16)];ctx.fillRect(r*x+.4,r*y+.4,r-.8,r-.8);
+ }));
+}
+raster(el('logo'),['0000000000','0008888000','0088888800','0888008880','0888008880','0888888880','0888888880','0888008880','0888008880','0000000000']);
+const digitRows=[[7,5,5,5,7],[2,6,2,2,7],[7,1,7,4,7],[7,1,7,1,7],[5,5,7,1,1],[7,4,7,1,7],[7,4,7,5,7],[7,1,1,2,2],[7,5,7,5,7],[7,5,7,1,7]];
+function matrix(d){
+ const ctx=el('matrix').getContext('2d'),str=pad(d.getHours())+pad(d.getMinutes());
+ ctx.clearRect(0,0,440,440);
+ for(let y=0;y<10;y++)for(let x=0;x<10;x++){
+   const ix=x<5?x-1:x-6, n=Number(str[(x<5?0:1)+(y<5?0:2)]);
+   const on=ix>=0&&ix<3&&(digitRows[n][y%5]&(4>>ix));
+   const accent=y<5?'#ff7451':'#ffe1a1';
+   ctx.fillStyle=on?accent:'#242523';ctx.shadowColor=on?accent:'transparent';ctx.shadowBlur=on?14:0;
+   ctx.beginPath();ctx.roundRect(14+x*42,11+y*42+(y<5?0:5),34,33,6);ctx.fill();
+ }
+}
+const fmtDate=new Intl.DateTimeFormat('en-US',{weekday:'long',day:'numeric',month:'long'});
+const tod=d=>[d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join(':');
+let clockKey='';
+function tick(){
+ const d=new Date();el('clockval').textContent=tod(d);
+ const k=Math.floor(d.getTime()/60000);
+ if(k!==clockKey){
+   const s=fmtDate.format(d),z=-d.getTimezoneOffset();
+   el('date').textContent=s[0].toUpperCase()+s.slice(1);
+   el('zone').textContent=(Intl.DateTimeFormat().resolvedOptions().timeZone||'Local time')+'  ·  UTC'+(z<0?'−':'+')+pad(Math.floor(Math.abs(z)/60))+':'+pad(Math.abs(z)%60);
+   matrix(d);clockKey=k;
+ }
+}
+tick();setInterval(tick,500);window.addEventListener('focus',()=>{clockKey='';tick()});
+function setNow(){
+ const d=new Date();el('manualdate').value=[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
+ el('manualtime').value=tod(d);
+}
+for(const dialog of all('dialog')){
+ const b=document.createElement('button');b.className='close';b.setAttribute('aria-label','Close');b.append(icon('close'));
+ b.onclick=()=>dialog.close();dialog.querySelector('.row').append(b);
+ dialog.addEventListener('click',e=>{
+   if(e.target===dialog){const r=dialog.getBoundingClientRect();
+   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}
+ });
+}
+for(const b of all('[data-open]'))b.onclick=()=>{
+ const dlg=el(b.dataset.open);if(dlg===el('manualdlg'))setNow();
+ const status=dlg.querySelector('.dialogstatus');if(status)status.textContent='';
+ el('toast').hidden=true; dlg.showModal();if(dlg===el('journal'))relog();
+};
+const logLines=[];let toastTimer;
+function relog(){el('log').textContent=logLines.join('\n')||'Commands and device responses will appear here.';el('log').scrollTop=el('log').scrollHeight}
+function log(s){logLines.push(tod(new Date())+'  '+s);if(logLines.length>160)logLines.shift();relog()}
+function status(msg,warn=false,notify=true){
+ const last=el('last');last.textContent=msg;last.classList.toggle('warn',warn);
+ const cur=document.querySelector('dialog[open] .dialogstatus');
+ if(cur){cur.textContent=msg;cur.classList.toggle('warn',warn);return}
+ if(!notify)return;
+ const t=el('toast');t.textContent=msg;t.hidden=false;t.classList.toggle('warn',warn);clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>{t.hidden=true},warn?5000:2500);
+}
+el('clearLog').onclick=()=>{logLines.length=0;relog()};
+el('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(el('log').textContent);status('Log copied.')}
+ catch{const sel=getSelection();sel.removeAllRanges();sel.selectAllChildren(el('log'));status('Text selected. Press ⌘C or Ctrl+C.')}
+};
+function mark(sel,b){
+ for(const x of all(sel))x.setAttribute('aria-pressed',String(x===b));
+}
+function clearSelections(){
+ for(const group of ['#modes','#levels','#colors','#units'])mark(group+' button',null);
+ for (const id of ['alarmInfo','sleepInfo'])el(id).textContent='Status unknown';
+}
+function swatches(id,order,fn){
+ for(const v of order){
+   const b=document.createElement('button');b.title=names[v];b.className='swatch';
+   b.setAttribute('aria-label',b.title);b.dataset.color=String(v);b.style.setProperty('--color',colors[v]);
+   b.setAttribute('aria-pressed','false');b.onclick=()=>fn(v,b);el(id).append(b);
+ }
+}
+// Serial connection. Only outgoing frames created by the allowlist in Aura.packet().
+const supported=!!(window.isSecureContext&&navigator.serial?.requestPort&&window.top===window.self);
+let session=null,changing=false,busy=false;
+const unpaired=el('hint').textContent;
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function controls(){
+ document.body.classList.toggle('online',!!session);
+ el('state').textContent=changing?'Please wait…':session?'Port open':'Disconnected';
+ el('connect').disabled=changing||!supported;
+ el('connect').querySelector('span').textContent=session?'Disconnect':'Connect';
+ el('broad').disabled=changing||!!session||!supported;
+ el('hint').textContent=!supported?'Open this file in a standalone tab in desktop Chrome 117 or later.':
+ session?'Select a mode or sync the time. Highlighted buttons show the last command sent.':unpaired;
+}
+function incoming(s,{raw,valid,cmd,data}){
+ if(session!==s)return;
+ log('RX  '+Aura.hex(raw)+(valid?'':'  · invalid length or checksum'));
+ if(!valid||cmd!==4||data.length<2)return;
+ const [original,code,...values]=data;
+ const id=Aura.hex([original]);
+ if(code===0xaa){
+   log('AuraBox rejected command '+id);
+   if(s.pending?.cmd===original)s.pending.fail=true;
+   if(original===0x45)selectedMode(-1);
+   if(original===0x32)mark('[data-level]',null);
+   if(original===0x47)mark('#colors button',null);
+   if(original===0x4c)mark('[data-unit]',null);
+   status('Device rejected command '+id+'. Check the log.',true);return;
+ }
+ if(code!==0x55)return;
+ log('Acknowledgment '+id);
+ if(s.pending?.cmd===original)s.pending.ok=true;
+ if(original===0x42&&values.length>=4){
+   const [h,m,scene,on]=values;
+   if(h<24&&m<60&&scene<4&&[0,255].includes(on)){
+     el('alarmtime').value=pad(h)+':'+pad(m);el('alarmScene').value=scene;
+     el('alarmInfo').textContent='Device response · '+(on?'enabled':'disabled')+' · '+pad(h)+':'+pad(m)+' · '+scenes[scene];
+   }else el('alarmInfo').textContent='Unknown response format. See the log.';
+ }else if(original===0x3e&&values.length>=3){
+   const [minutes,scene,on]=values;
+   if([10,20,30,60,90].includes(minutes)&&scene<4&&[0,255].includes(on)){
+     el('minutes').value=minutes;el('sleepScene').value=scene;
+     el('sleepInfo').textContent='Device response · '+(on?'enabled':'disabled')+' · '+minutes+' min · '+scenes[scene];
+   }else el('sleepInfo').textContent='Timer data received · '+Aura.hex(values);
+ }else if(!s.pending&&s.lastCmd===original)status('Device acknowledged command «'+s.lastLabel+'».',false,false);
+}
+async function receive(s){
+ const feed=Aura.receiver(packet=>incoming(s,packet));
+ try{
+   while(session===s&&s.port.readable){
+     const r=s.reader=s.port.readable.getReader();
+     try{
+       while(session===s){
+         const {value,done}=await r.read();if(done)return;
+         if(value)feed(value);
+       }
+     }finally{r.releaseLock();s.reader=null}
+   }
+ }catch(e){if(session===s)log('Read interrupted · '+e.message)}
+ finally{if(session===s)void closePort(s,'Connection lost. Reconnect AuraBox.',true)}
+}
+async function closePort(s,msg='Port closed.',warn=false){
+ if(!s||session!==s)return;
+ session=null;changing=true;controls();clearSelections();
+ if(s.reader)try{await s.reader.cancel()}catch{}
+ if(s.writer)try{await s.writer.abort()}catch{}
+ try{await s.readLoop}catch{}
+ try{await s.port.close()}catch(e){log('Closing port · '+e.message)}
+ changing=false;controls();log(msg);status(msg,warn);
+}
+async function openPort(broad=false){
+ if(changing||session||!supported)return;
+ changing=true;controls();
+ let p;
+ try{
+   p=await navigator.serial.requestPort(broad?{}:{filters:[{bluetoothServiceClassId:0x1101}]});
+   const info=p.getInfo?.()||{};
+   if(info.usbVendorId!=null||info.usbProductId!=null)throw Error('USB port selected. Choose the AuraBox-Audio Bluetooth serial port.');
+   if(info.bluetoothServiceClassId!=null&&![0x1101,'00001101-0000-1000-8000-00805f9b34fb'].includes(typeof info.bluetoothServiceClassId==='string'?info.bluetoothServiceClassId.toLowerCase():info.bluetoothServiceClassId))throw Error('This port does not use SPP.');
+   if(broad&&!info.bluetoothServiceClassId&&!confirm('Chrome did not identify the port profile. Did you select the AuraBox-Audio Bluetooth serial port?'))return;
+   await p.open({baudRate:9600});
+   if(!p.readable||!p.writable){try{await p.close()}catch{}throw Error('The port is not available for reading or writing.')}
+   const s={port:p,reader:null,writer:null,pending:null};
+   session=s;clearSelections();s.readLoop=receive(s);el('guide').close();
+   if(session===s){log('Port open · '+(info.bluetoothServiceClassId||'system port'));status('Port open. Switch the display to Temperature to test it.')}
+ }catch(e){
+   let msg=e.name==='NotFoundError'?'No port selected. If the list is empty, open How to connect.':
+     e.name==='SecurityError'||e.name==='NotAllowedError'?'Chrome denied port access. Open the file in a standalone Chrome tab and check permissions.':
+     e.name==='NetworkError'||e.name==='InvalidStateError'?'Could not open the port. Close other AuraBox apps and check Bluetooth pairing.':e.message;
+   log(e.name+' · '+e.message);status(msg,true);
+ }finally{changing=false;controls()}
+}
+el('connect').onclick=()=>session?closePort(session):openPort();
+el('broad').onclick=()=>openPort(true);
+navigator.serial?.addEventListener('disconnect',e=>{
+ if(session&&(session.port===e.target||session.port===e.port))void closePort(session,'Bluetooth disconnected. Reconnect AuraBox.',true);
+});
+controls();
+async function send(actions,label,success){
+ if(!session){status('Click Connect first and choose the AuraBox-Audio serial port.',true);return false}
+ if(busy){status('The previous command is still being sent.',true);return false}
+ const s=session;busy=true;let confirmed=0;
+ try{
+   for(const a of actions){
+     if(s!==session||!s.port.writable)throw Error('Connection closed.');
+     const buf=Aura.packet(a),cmd=buf[3];
+     s.lastCmd=cmd;s.lastLabel=label;
+     const pending=s.pending={cmd,ok:false,fail:false};
+     const w=s.writer=s.port.writable.getWriter();
+     let timer;
+     try{
+       await Promise.race([w.write(buf),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('No response from the port.')),3500)})]);
+       log('TX  '+Aura.hex(buf)+'  · '+label);
+     }finally{clearTimeout(timer);w.releaseLock();s.writer=null}
+     await delay(a.type==='animation'?165:135);
+     if(s!==session)return false;
+     if(pending.fail)return false;
+     if(pending.ok)confirmed++;
+     s.pending=null;
+   }
+   success?.();
+   status((confirmed===actions.length?'Acknowledged by device':'Written to port')+' · '+label);
+   return true;
+ }catch(e){
+   log('Write error · '+e.message);
+   if(session===s)void closePort(s,'Write error. Check Bluetooth and reconnect.',true);
+   return false;
+ }finally{busy=false;s.pending=null}
+}
+const act=(type,value)=>({type,value});
+const modeAction=v=>act('mode',v);
+function selectedMode(v){
+ mark('.mode',el('mode'+v));
+ if(v!==2)mark('#colors button',null);
+}
+for(let v=0;v<8;v++){
+ const b=document.createElement('button'),c=document.createElement('canvas');c.width=c.height=130;
+ b.className='mode';b.id='mode'+v;b.setAttribute('aria-pressed','false');c.setAttribute('aria-hidden','true');
+ b.append(c,modeNames[v]);raster(c,sprites[v]);el('modes').append(b);
+ b.onclick=()=>send([modeAction(v)],modeNames[v],()=>selectedMode(v));
+}
+for(const b of all('[data-level]'))b.onclick=()=>{
+ const value=Number(b.dataset.level);
+ send([act('brightness',value)],value===63?'Brightness · Dim':value===210?'Brightness · Bright':'Turn off display',()=>mark('[data-level]',b));
+};
+for(const b of all('[data-unit]'))b.onclick=()=>{
+ send([modeAction(1),act('unit',Number(b.dataset.unit))],'Temperature '+b.textContent,()=>{selectedMode(1);mark('[data-unit]',b)});
+};
+swatches('colors',[1,3,2,6,4,5,7],(v,b)=>{
+ send([modeAction(2),act('color',v)],'Lamp · '+names[v],()=>{selectedMode(2);mark('#colors button',b)});
+});
+el('sync').onclick=()=>send([act('sync')],'Computer date and time');
+el('now').onclick=setNow;
+el('settime').onclick=async()=>{
+ if(!el('manualdate').reportValidity()||!el('manualtime').reportValidity())return;
+ const [y,m,d]=el('manualdate').value.split('-').map(Number),[h,i,s=0]=el('manualtime').value.split(':').map(Number);
+ const value=[y%100,Math.floor(y/100),m-1,d,h,i,s,new Date(Date.UTC(y,m-1,d)).getUTCDay()+1];
+ await send([act('manual',value)],'Time '+[h,i,s].map(pad).join(':')+' · '+el('manualdate').value);
+};
+const scenes=['Default','Forest','Rain','Sea'];
+for(const id of ['alarmScene','sleepScene'])scenes.forEach((s,i)=>el(id).add(new Option(s,String(i))));
+el('alarmScene').value='1';
+for(const [type,key] of [['alarm','readAlarm'],['sleep','readSleep']]){
+ const isAlarm=type==='alarm',info=el(type+'Info');
+ el(key).onclick=async()=>{
+   if(!session||busy){status(session?'Wait for the current command to finish.':'Connect AuraBox first.',true);return}
+   const wait='Waiting for response…';info.textContent=wait;
+   const ok=await send([act(key)],isAlarm?'Read alarm':'Read sleep timer');
+   if(!ok&&info.textContent===wait)info.textContent='No acknowledgment';
+   setTimeout(()=>{if(info.textContent===wait)info.textContent='No response yet. Check the log.'},2200);
+ };
+ for(const on of [true,false])el(type+(on?'On':'Off')).onclick=()=>{
+   if(isAlarm&&!el('alarmtime').reportValidity())return;
+   const value=isAlarm?el('alarmtime').value.split(':').slice(0,2).map(Number):[+el('minutes').value];
+   value.push(+el(type+'Scene').value,on?255:0);
+   const label=(isAlarm?'Alarm':'Timer')+' · '+(on?(isAlarm?el('alarmtime').value:el('minutes').value+' min'):'disable');
+   send([act(type,value)],label,()=>{info.textContent='Last command · '+label});
+ };
+}
+// Local editor. No BLE, backend, account or persistent storage.
+let frames=[Array.from('0000000000'+'0011001100'+'0111111110'+'0171111110'+'0111111110'+'0011111100'+'0001111000'+'0000110000'+'0000000000'+'0000000000',Number)];
+let frame=0,paint=1,drawing=false,brush=1,undoStack=[];
+const board=el('artboard');
+function snapshot(){
+ undoStack.push({frames:frames.map(p=>p.slice()),frame});if(undoStack.length>40)undoStack.shift();
+ el('undo').disabled=false;
+}
+function redraw(){
+ for(let i=0;i<100;i++)board.children[i].style.setProperty('--color',colors[frames[frame][i]]);
+ el('frames').replaceChildren();
+ frames.forEach((f,i)=>{
+   const b=document.createElement('button'),c=document.createElement('canvas');c.width=c.height=100;
+   b.title='Frame '+(i+1);b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(i===frame));
+   b.append(c);b.onclick=()=>{frame=i;redraw()};el('frames').append(b);
+   raster(c,Array.from({length:10},(_,y)=>f.slice(y*10,y*10+10).join('')),colors);
+ });
+ el('nframes').textContent=frames.length+' of 8';el('delFrame').disabled=frames.length<=1;el('addFrame').disabled=frames.length>=8;
+ el('timing').hidden=frames.length===1;el('sendArt').textContent=frames.length>1?'Display animation':'Display artwork';
+ el('undo').disabled=!undoStack.length;
+}
+function dot(i){
+ frames[frame][i]=brush;board.children[i].style.setProperty('--color',colors[brush]);
+}
+for(let i=0;i<100;i++){
+ const b=document.createElement('button');b.setAttribute('aria-label','Pixel '+(1+i%10)+', '+(1+Math.floor(i/10)));
+ b.onpointerdown=e=>{e.preventDefault();drawing=true;snapshot();brush=e.button===2?0:paint;dot(i)};
+ b.onpointerenter=()=>{if(drawing)dot(i)};
+ b.onclick=e=>{if(e.detail===0){snapshot();brush=paint;dot(i);redraw()}};
+ board.append(b);
+}
+board.oncontextmenu=e=>e.preventDefault();
+function stopStroke(){if(drawing){drawing=false;redraw()}}
+for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,stopStroke);
+swatches('paints',[1,3,2,6,4,5,7,0],(v,b)=>{paint=v;mark('#paints button',b)});
+el('paints').firstChild.click();
+el('clearArt').onclick=()=>{snapshot();frames[frame].fill(0);redraw()};
+el('undo').onclick=()=>{const entry=undoStack.pop();if(entry){frames=entry.frames;frame=entry.frame;redraw()}};
+el('addFrame').onclick=()=>{if(frames.length<8){snapshot();frames.splice(frame+1,0,frames[frame].slice());frame++;redraw()}};
+el('delFrame').onclick=()=>{if(frames.length>1){snapshot();frames.splice(frame,1);frame=Math.min(frame,frames.length-1);redraw()}};
+el('sendArt').onclick=()=>{
+ const actions=frames.map((p,i)=>frames.length>1?act('animation',[i,+el('delay').value,...Aura.pixels(p)]):act('image',Aura.pixels(p)));
+ send(actions,actions.length===1?'Artwork':'Animation · '+actions.length+' frames',()=>selectedMode(-1));
+};
+redraw();
+</script></body></html>
