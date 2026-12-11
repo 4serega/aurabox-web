@@ -2,7 +2,9 @@
 
 An unofficial, standalone browser-based remote control for the original Divoom AuraBox pixel display and Bluetooth speaker. Designed for owners of the legacy device whose original mobile app is no longer maintained.
 
-No installation, account, backend, external libraries or internet connection is required when running the downloaded HTML file.
+**[Open AuraBox Web Remote](https://4serega.github.io/aurabox-web/)** in desktop Google Chrome — no download or installation required.
+
+No account, backend or external libraries are required. The downloaded HTML file can also be used offline.
 
 ## Features
 
@@ -32,12 +34,16 @@ This project targets desktop Chrome. Safari, iPhone and Android are not supporte
 
 1. Turn on your AuraBox and place it near your computer.
 2. Open your computer's system Bluetooth settings and pair with **`AuraBox-Audio`**. This is the Bluetooth device you should connect to, despite the audio-oriented name.
-3. Download `index.html` from this repository (use the Raw or Download raw file button), and open the saved file directly in Google Chrome. Do not open it in GitHub's source-code viewer.
+3. Open [https://4serega.github.io/aurabox-web/](https://4serega.github.io/aurabox-web/) in desktop Google Chrome. No download is required.
 4. Click **Connect** in the web remote.
 5. In Chrome's serial-port chooser, select the Bluetooth serial port associated with **AuraBox-Audio** and confirm the connection. The exact port label can vary by operating system.
 6. Click **Temperature**, then **Clock** to test the connection. Click **Sync time** to set the current local date and time.
 
 Pairing alone does not open the control connection. Chrome must be granted access to the SPP serial port as well. The remote does not change device settings merely by opening the port.
+
+### Optional: Offline use
+
+Download `index.html` from this repository using the Raw or Download raw file button, and open the saved file directly in desktop Google Chrome. Do not open it in GitHub's source-code viewer. No internet connection is required when using the local file.
 
 ## Troubleshooting
 
