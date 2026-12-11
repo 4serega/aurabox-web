@@ -39,10 +39,6 @@ This project targets desktop Chrome. Safari, iPhone and Android are not supporte
 
 Pairing alone does not open the control connection. Chrome must be granted access to the SPP serial port as well. The remote does not change device settings merely by opening the port.
 
-### Optional: GitHub Pages
-
-The application is a single static `index.html` file. A repository owner can enable GitHub Pages from the repository's Settings → Pages and publish from the root of the main branch. Open the resulting HTTPS page in a standalone desktop Chrome tab, not an embedded preview. No build step or backend is required.
-
 ## Troubleshooting
 
 - **AuraBox-Audio is missing:** Make sure the device is powered on and in pairing mode, and Bluetooth is enabled before opening Chrome. Close other AuraBox apps and remote tabs, then restart Chrome if necessary.
@@ -63,7 +59,6 @@ Reference: [Chrome: Web Serial over Bluetooth Classic](https://developer.chrome.
 
 The remote runs locally in your browser, communicates directly with the selected serial port and does not send data to a remote server. The log is held in the current browser tab. No music playback control, phone notification integration or firmware updates are included.
 
-The English release preserves the command encoding and transport logic of the original web remote. JavaScript syntax and packet equivalence have been checked; end-to-end behavior across physical devices and firmware versions is not guaranteed. Please report your OS, Chrome version, device model and relevant command log when reporting an issue. Remove any private information from logs before posting them publicly.
 
 ## Disclaimer
 
